@@ -1,0 +1,144 @@
+/* eslint-disable */
+<template>
+  <div>
+    <el-row style="height: 840px;">
+      <search-bar @onSearch="searchResult" ref="searchBar"></search-bar>
+      <view-switch class="switch"></view-switch>
+      <el-tooltip effect="light" placement="right"
+                  v-for="item in animal.slice((currentPage-1)*pagesize,currentPage*pagesize)"
+                  :key="item.id">
+        <p slot="content" style="font-size: 14px;margin-bottom: 6px;">{{item.name}}</p>
+        <p slot="content" style="font-size: 13px;margin-bottom: 6px">
+          <span>{{item.breed}}</span>
+          <span>{{item.date}}</span>
+          <span>{{item.age}}</span>
+        </p>
+        <p slot="content" style="width: 300px" class="abstract">{{item.description}}</p>
+        <el-card style="width: 135px;margin-bottom: 20px;height: 233px;float: left;margin-right: 15px" class="book"
+                 bodyStyle="padding:10px" shadow="hover">
+          <div class="cover">
+          <!-- <img :src="require(`@/assets/${item.picture}`)" alt="图片" @error="handleImageError" :style="{ display: hasError ? 'none' : 'block' }"> -->
+          <img :src="item.picture" alt="图片">
+          </div>
+          <div class="info">
+            <div class="title">
+              <a href="">{{item.name}}</a>
+            </div>
+          </div>
+          <div class="author">{{item.breed}}</div>
+        </el-card>
+      </el-tooltip>
+    </el-row>
+    <el-row>
+      <el-pagination
+        @current-change="handleCurrentChange"
+        :current-page="currentPage"
+        :page-size="pagesize"
+        :total="animal.length">
+      </el-pagination>
+    </el-row>
+  </div>
+</template>
+
+<script>
+import EditForm from './EditForm'
+import SearchBar from './SearchBar'
+import ViewSwitch from './ViewSwitch'
+export default {
+  name: 'Books',
+  components: {ViewSwitch, EditForm, SearchBar},
+  data () {
+    return {
+      animal: [],
+      currentPage: 1,
+      pagesize: 17
+    }
+  },
+  mounted: function () {
+    this.loadBooks()
+  },
+  methods: {
+    handleImageError (e) {
+  e.target.style.display = 'none'// 隐藏损坏图片
+    },
+
+    loadBooks () {
+      var _this = this
+      this.$axios.get('/animal').then(resp => {
+        if (resp && resp.status === 200) {
+          _this.animal = resp.data.data || resp.data.result || []
+        }
+      })
+    },
+    handleCurrentChange: function (currentPage) {
+      this.currentPage = currentPage
+      // console.log(this.currentPage)
+    },
+    searchResult () {
+      var _this = this
+      this.$axios
+        .get('/search?keywords=' + this.$refs.searchBar.keywords, {
+        }).then(resp => {
+        if (resp && resp.status === 200) {
+          _this.books = resp.data.result
+        }
+      })
+    }
+  }
+}
+</script>
+<style scoped>
+
+.cover {
+  width: 115px;
+  height: 172px;
+  margin-bottom: 7px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+img {
+  width: 115px;
+  height: 172px;
+  /*margin: 0 auto;*/
+}
+
+.title {
+  font-size: 14px;
+  text-align: left;
+}
+
+.author {
+  color: #333;
+  width: 102px;
+  font-size: 13px;
+  margin-bottom: 6px;
+  text-align: left;
+}
+
+.abstract {
+  display: block;
+  line-height: 17px;
+}
+
+.el-icon-delete {
+  cursor: pointer;
+  float: right;
+}
+
+.switch {
+  display: flex;
+  position: absolute;
+  left: 780px;
+  top: 25px;
+}
+
+a {
+  text-decoration: none;
+}
+
+a:link, a:visited, a:focus {
+  color: #3377aa;
+}
+
+</style>
